@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore parallel RLC resonance, branch currents and frequency response.">
+<title>Resonance Lab · Parallel RLC Circuit Simulator</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<script defer src="script.js"></script>
+<script defer src="site-config.js"></script>
+<script defer src="report.js"></script>
+<script defer src="wave.js"></script>
+</head>
+<body>
+<header class="mast"><div class="shell top">
+  <a class="brand" href="#top"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 18h4c4 0 4-9 8-9s4 18 8 18 4-9 7-9"/></svg> Resonance Lab</a>
+  <nav aria-label="Sections"><a href="#bench">Workbench</a><a href="#response" data-after-run hidden>Response</a><a href="#theory" data-after-run hidden>Verification</a></nav>
+</div></header>
+<main id="top">
+  <section class="hero" aria-labelledby="title">
+    <canvas id="hero-wave" aria-hidden="true"></canvas>
+    <div class="shell hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">ELECTRICAL ENGINEERING · PROBLEM 8</p>
+        <h1 id="title">Resonance Lab</h1>
+        <p class="hero-description">An interactive experiment in parallel RLC resonance. Follow the branch currents as the circuit moves from inductive to capacitive behavior.</p>
+        <a class="hero-link" href="#bench">Open the experiment <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-reading"><span class="eyebrow">NATURAL FREQUENCY</span><strong id="hero-f">—</strong><span id="hero-w" class="mono"></span></div>
+    </div>
+  </section>
+  <div class="shell instrument">
+  <section class="assignment" aria-labelledby="assignment-title">
+    <h2 id="assignment-title">The experiment</h2>
+    <div><p>Find the resonant frequency, quality factor, bandwidth, and cutoff frequencies of a parallel RLC circuit. Then compare resistor power at resonance and at both cutoffs.</p>
+    <p class="assignment-values mono">R = 8 kΩ <span>L = 0.2 mH</span> C = 8 µF <span>v(t) = 10 sin(ωt) V</span></p></div>
+  </section>
+  <section id="bench">
+    <div class="section-head"><h2>Circuit workbench</h2><span id="regime" class="status" role="status">—</span></div>
+    <div class="workbench">
+      <form class="panel controls" id="controls" novalidate>
+        <div class="panel-head"><h3>Parameters</h3><button type="button" class="quiet" id="reset">Reset</button></div>
+        <label for="r">Resistance <b>R</b></label><div class="input"><input id="r" type="number" step="any" required><span>Ω</span></div>
+        <label for="l">Inductance <b>L</b></label><div class="input"><input id="l" type="number" step="any" required><span>mH</span></div>
+        <label for="c">Capacitance <b>C</b></label><div class="input"><input id="c" type="number" step="any" required><span>µF</span></div>
+        <label for="v">Source voltage <b>V</b></label><div class="input"><input id="v" type="number" step="any" required><span>V peak</span></div>
+        <label for="f">Drive frequency <b>f / ω</b></label><div class="input"><input id="f" type="number" step="any" required><select id="unit" aria-label="Frequency unit"><option>Hz</option><option>rad/s</option></select></div>
+        <p id="input-error" role="alert" tabindex="-1" hidden></p>
+        <div class="workbench-actions"><button type="submit" class="primary" id="run-simulation">Run Simulation</button>
+        <button type="button" id="tune">Tune to resonance</button></div>
+        <p class="small" id="run-status" role="status"></p>
+      </form>
+      <article class="panel circuit">
+        <div class="panel-head"><h3>Parallel circuit</h3><label class="inline">Display <select id="amplitude"><option>RMS</option><option>Peak</option></select></label></div>
+        <p class="source-waveform mono" id="source-waveform"></p>
+        <div class="plot-paper">
+          <svg class="schematic" viewBox="0 0 480 235" role="img" aria-labelledby="circuit-title">
+            <title id="circuit-title">Sinusoidal voltage source across resistor, inductor and capacitor in parallel</title>
+            <defs><marker id="flow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+            <g class="wire"><path d="M53 97V42H418V109 M418 125V184H53V143"/><circle cx="53" cy="120" r="23"/><path d="M36 120q8-17 17 0t17 0" class="copper"/></g>
+            <g class="wire"><path d="M171 42V92l-10 7 20 8-20 8 20 8-20 8 10 7v46"/><path d="M295 42V95c17 0 17 12 0 12 17 0 17 12 0 12 17 0 17 12 0 12 17 0 17 12 0 12v41"/><path d="M401 109h34m-34 16h34"/></g>
+            <g class="nodes"><circle cx="171" cy="42" r="4"/><circle cx="295" cy="42" r="4"/><circle cx="171" cy="184" r="4"/><circle cx="295" cy="184" r="4"/></g>
+            <g class="flow" marker-end="url(#flow)"><path d="M87 31h36"/><path d="M192 63v22"/><path d="M316 63v22"/><path d="M439 63v22"/></g>
+            <g class="svg-text" text-anchor="middle"><text x="105" y="21">Iₛ</text><text x="206" y="78">Iᵣ</text><text x="330" y="78">Iₗ</text><text x="453" y="78">I꜀</text><text x="53" y="213" id="svg-v"></text><text x="171" y="213" id="svg-r"></text><text x="295" y="213" id="svg-l"></text><text x="418" y="213" id="svg-c"></text></g>
+          </svg>
+        </div>
+      </article>
+    </div>
+    <section class="results" id="simulation-results" aria-labelledby="results-heading" hidden>
+      <h2 id="results-heading" tabindex="-1">Simulation results</h2>
+      <div class="readings" id="readings"></div>
+      <div class="result-actions"><button class="report-action" id="open-report" type="button">Download Simulation</button></div>
+    </section>
+  </section>
+  <section id="response" hidden>
+    <div class="section-head response-head"><div><h2>Frequency response</h2><p>Click any curve to set the drive frequency.</p></div>
+      <div class="settings"><label>View <select id="range"><option value="near">Near resonance</option><option value="wide">Wide sweep</option></select></label><label>Axis <select id="axis"><option value="linear">Linear</option><option value="logarithmic">Logarithmic</option></select></label></div>
+    </div>
+    <div class="landmarks" id="landmarks"></div>
+    <p id="chart-error" role="status" hidden>Chart.js could not load. Check your internet connection and reload to view the plots.</p>
+    <div class="chart-grid">
+      <article class="panel chart"><h3>Source current</h3><div><canvas id="current-chart" role="img" aria-label="Source current versus frequency"></canvas></div></article>
+      <article class="panel chart"><h3>Impedance magnitude</h3><div><canvas id="impedance-chart" role="img" aria-label="Impedance magnitude versus frequency"></canvas></div></article>
+      <article class="panel chart"><h3>Current phase</h3><div><canvas id="phase-chart" role="img" aria-label="Current phase relative to source voltage versus frequency"></canvas></div></article>
+    </div>
+  </section>
+  <section id="current-vectors" class="vector-section" hidden>
+    <div><p class="eyebrow">CURRENT VECTORS</p><h2>Current phasors</h2><p>The source voltage defines 0°. The resistor current lies along that axis, while the inductor and capacitor currents point in opposite directions. At resonance they cancel, leaving the resistor current as the total source current.</p></div>
+    <article class="panel phasor">
+      <div class="plot-paper"><svg id="phasor" viewBox="0 0 280 235" role="img" aria-label="Current phasor plot"></svg></div>
+      <div id="phasor-key" class="phasor-key"></div>
+      <p id="phasor-scale" class="muted small"></p>
+    </article>
+  </section>
+  <section id="theory" hidden>
+    <div class="section-head"><h2>Theory &amp; verification</h2></div>
+    <div class="theory-grid">
+      <article class="panel theory"><h3>Ideal steady-state model</h3><p>The three branches share the sinusoidal source voltage. At resonance, inductive and capacitive currents cancel and the source supplies only the resistor current.</p><dl id="formulas"></dl><p>The −3 dB points occur at |Z| = R/√2, where source current rises to √2 times its minimum. The resistor dissipates V<sub>RMS</sub>²/R at every frequency under fixed voltage.</p></article>
+      <article class="panel verification"><div class="panel-head"><h3>Model checkpoints</h3><button type="button" id="export">↓ Export CSV</button></div><p class="small muted">Calculated at both cutoffs, resonance and the selected drive.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Model checkpoint values"><table><thead><tr><th scope="col">Point</th><th scope="col">Hz</th><th scope="col">rad/s</th><th scope="col">|Z| (Ω)</th><th scope="col" id="table-i">I RMS (A)</th><th scope="col">Phase (°)</th><th scope="col">P (W)</th></tr></thead><tbody id="points"></tbody></table></div>
+        <p id="checks" class="small" role="status"></p><p class="small muted">Analytical calculations for ideal components. No SPICE solver is used.</p>
+      </article>
+    </div>
+  </section>
+  </div>
+</main>
+<dialog id="report-dialog" aria-labelledby="dialog-title">
+  <div class="panel-head"><h2 id="dialog-title">Download Simulation</h2><button type="button" id="close-report" aria-label="Close download dialog">Close</button></div>
+  <p id="report-summary" class="report-summary"></p>
+  <div class="report-buttons download-options">
+    <button id="download-report" class="report-action" type="button">Download PDF</button>
+    <button id="show-qr" type="button" aria-expanded="false" aria-controls="report-qr-panel">Show QR Code</button>
+  </div>
+  <details class="report-cover">
+  <summary>Optional report details</summary>
+  <form id="report-form">
+    <div class="report-fields">
+      <label>Student name<input name="student" maxlength="64" autocomplete="name"></label>
+      <label>Enrollment number<input name="enrollment" maxlength="36"></label>
+      <label>Course<input name="course" maxlength="64"></label>
+      <label>Experiment title<input name="title" maxlength="84" placeholder="Parallel RLC resonance"></label>
+    </div>
+    <label class="report-optin"><input name="include" type="checkbox"> Include these details in the phone link</label>
+    <p class="small muted">Anyone holding the link can read included details.</p>
+  </form>
+  </details>
+    <div id="report-qr-panel" class="report-handoff" hidden>
+      <img id="report-qr" width="224" height="224" alt="QR code for this report" hidden>
+      <div><p id="share-note" class="small muted" role="status"></p><button id="copy-report" type="button" hidden>Copy Report Link</button><input id="report-link" aria-label="Report URL" readonly hidden></div>
+    </div>
+  <p id="report-status" class="small muted" role="status" aria-live="polite"></p>
+  <p id="report-error" class="report-error" role="alert" hidden></p>
+</dialog>
+<footer class="shell"><span>Resonance Lab</span><span>Parallel RLC · Sinusoidal steady state</span></footer>
+</body>
+</html>
